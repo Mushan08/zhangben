@@ -1346,7 +1346,28 @@
         if (fn) fn();
         render();
         break;
-      case 'panel': openPanel(t.getAttribute('data-panel')); break;
+      case 'panel': {
+        /* 数据区的动作行(导出/备份/恢复/示例/清空)不是面板,必须走动作分发;
+           v1.0.0 起这里误当作面板打开空遮罩,表现为「点了没反应」。 */
+        var pn = t.getAttribute('data-panel');
+        if (pn === 'export-csv') { exportCSV(); break; }
+        if (pn === 'export-json') { exportJSON(); break; }
+        if (pn === 'import') { importJSON(); break; }
+        if (pn === 'demo') {
+          confirmBox('载入示例数据?', '这会清除当前所有记录,并填入一批演示账目。建议先导出备份。', '载入', function () {
+            seedDemo(); UI.month = mk(today()); render(); toast('已载入示例数据');
+          }, true);
+          break;
+        }
+        if (pn === 'clear-txns') {
+          confirmBox('清空所有流水?', '全部记录将被删除,分类和账户会保留。此操作不可撤销。', '清空', function () {
+            DB.txns = []; commit(); render(); toast('已清空');
+          }, true);
+          break;
+        }
+        openPanel(pn);
+        break;
+      }
       case 'kind':
         UI.draft.typeDraft = t.getAttribute('data-kind');
         UI.draft.category = null;
