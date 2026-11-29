@@ -1107,6 +1107,11 @@
     return /iPhone|iPad|iPod/.test(ua) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
+  /* iOS 主屏幕(独立窗口)模式:浏览器下载能力被系统切断 */
+  function iosStandalone() {
+    return navigator.standalone === true ||
+      !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  }
   function panelAutoBackup() {
     var s = DB.settings;
     var snaps = readAutoBackups().slice().reverse();   // 新的排前面
@@ -1140,6 +1145,12 @@
     try {
       if (window.Android && window.Android.saveFile) { window.Android.saveFile(name, mime, text); return true; }
     } catch (e) { /* 非安卓环境 */ }
+    if (isAppleWeb() && iosStandalone()) {
+      /* iOS 主屏幕(独立窗口)模式下,a.download 会被系统静默吞掉,
+         与其假装导出成功,不如把正确的路告诉用户 */
+      toast('主屏幕模式不支持下载文件:请用 Safari 打开本页后再导出;应用内快照不受影响');
+      return false;
+    }
     try {
       var blob = new Blob(['\ufeff' + text], { type: mime + ';charset=utf-8' });
       var url = URL.createObjectURL(blob);
@@ -1167,11 +1178,11 @@
       }).join(',');
     }).join('\r\n');
     var name = '记账本-' + today() + '.csv';
-    download(name, 'text/csv', csv) ? toast('已导出 ' + name) : toast('导出失败');
+    if (download(name, 'text/csv', csv)) toast('已导出 ' + name);
   }
   function exportJSON() {
     var name = '记账本备份-' + today() + '.json';
-    download(name, 'application/json', JSON.stringify(DB, null, 2)) ? toast('已保存 ' + name) : toast('导出失败');
+    if (download(name, 'application/json', JSON.stringify(DB, null, 2))) toast('已保存 ' + name);
   }
   function importJSON() {
     var inp = document.createElement('input');
@@ -1394,7 +1405,7 @@
           saveSnapshot();
           DB.settings.lastAutoSave = today(); save();
           var ok = download('记账本备份-' + today() + '.json', 'application/json', JSON.stringify(DB, null, 2));
-          toast(ok ? '已保存备份文件' : '导出失败');
+    if (ok) toast('已保存备份文件');
         }
         renderPanel();
         break;
@@ -1661,7 +1672,7 @@
     } catch (e) { /* 浏览器环境 */ }
   }
 
-  var APP_VERSION = '1.2.2';
+  var APP_VERSION = '1.2.3';
 
   function boot() {
     load();
@@ -1676,6 +1687,15 @@
     if (tab) UI.tab = tab[1];
     render();
     setupWebApp();
+    if (isAppleWeb()) {
+      document.documentElement.setAttribute('data-ios', '');
+      if (!iosStandalone()) {
+        /* Safari 会清理 7 天未访问网页的本地数据,主屏幕模式不受影响——必须让用户知道 */
+        setTimeout(function () {
+          toast('建议「添加到主屏幕」:iOS 会清理久未访问网页的本地数据,主屏幕模式不受影响');
+        }, 1500);
+      }
+    }
   }
   /* 网页版（PWA）的事：注册离线缓存；安卓外壳里则相反，把用不到的引用摘掉。
      外壳用的是虚拟源 app.local，那里没有真实网络，Service Worker 无从谈起。 */

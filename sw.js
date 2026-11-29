@@ -1,6 +1,6 @@
 /* 离线缓存：应用本身完全静态，所以缓存优先即可。
    改动前端文件后，把 CACHE 的版本号 +1 就能让所有设备换到新版本。 */
-var CACHE = 'mozhang-v3';
+var CACHE = 'mozhang-v4';
 
 var ASSETS = [
   './',

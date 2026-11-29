@@ -405,7 +405,8 @@ button { cursor: pointer; }
   display: flex; align-items: baseline; gap: 2px;
   margin: 10px 0 6px;
   font-family: var(--mono); font-variant-numeric: tabular-nums;
-  font-size: clamp(calc(40px * var(--fsz, 1)), calc(13.5vw * var(--fsz, 1)), calc(52px * var(--fsz, 1)));
+  font-size: 44px;
+  font-size:   font-size: clamp(calc(40px * var(--fsz, 1)), calc(13.5vw * var(--fsz, 1)), calc(52px * var(--fsz, 1)));;
   font-weight: 500; letter-spacing: -.042em; line-height: 1;
 }
 .sum-amount .cur { font-size: .4em; color: var(--ink-3); letter-spacing: 0; }
@@ -673,7 +674,8 @@ button { cursor: pointer; }
 .amount-line {
   display: inline-flex; align-items: baseline; gap: 4px;
   font-family: var(--mono); font-variant-numeric: tabular-nums;
-  font-size: clamp(calc(38px * var(--fsz, 1)), calc(13vw * var(--fsz, 1)), calc(52px * var(--fsz, 1))); font-weight: 500; letter-spacing: -.035em;
+  font-size: 42px;
+  font-size:   font-size: clamp(calc(38px * var(--fsz, 1)), calc(13vw * var(--fsz, 1)), calc(52px * var(--fsz, 1)));; font-weight: 500; letter-spacing: -.035em;
   line-height: 1.05;
 }
 .amount-line .cur { font-size: .42em; color: var(--ink-3); letter-spacing: 0; }
@@ -1022,3 +1024,8 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- iOS 专项 ----------
+   Safari 对字号 <16px 的输入框聚焦时会自动放大页面,统一抬到 16px;
+   仅在 data-ios(苹果触屏设备)下生效。 */
+[data-ios] input, [data-ios] textarea, [data-ios] select { font-size: 16px; }
